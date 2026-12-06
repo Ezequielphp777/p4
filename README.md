@@ -2,6 +2,9 @@
 
 Sistema básico pero completo de control de inventario, hecho con **Python y SQLite**, sin dependencias externas. Corre como una aplicación web local y guarda todos los datos en un único archivo.
 
+[![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Ezequielphp777/prueba3)
+[![Pruebas](https://github.com/Ezequielphp777/prueba3/actions/workflows/tests.yml/badge.svg)](https://github.com/Ezequielphp777/prueba3/actions/workflows/tests.yml)
+
 ## Características
 
 - **Panel general** con productos activos, unidades en stock, valorización, alertas de stock bajo, distribución por categoría y últimos movimientos.
@@ -50,6 +53,20 @@ python3 app.py
 
 La base se crea vacía y podés empezar cargando categorías y productos. También podés usar otra ruta con `--db otra-base.db`.
 
+## Ejecutarlo desde GitHub
+
+GitHub ejecuta las **pruebas automáticas** en cada push, pero no puede hospedar una aplicación Python de forma permanente. Para usarlo directamente desde GitHub está **Codespaces**, que crea una máquina virtual accesible desde el navegador:
+
+1. Entrá al repositorio → **Code** → **Codespaces** → **Create codespace on main**, o usá el botón de arriba.
+2. Esperá a que se configure el entorno. El servidor arranca solo y el puerto **8000** se abre en una pestaña.
+3. Si no se abre, andá a **Ports**, elegí el puerto 8000 y **Open in Browser**.
+
+Los datos quedan guardados dentro del Codespace. Si lo eliminás, se pierde la base; descargá `inventario.db` si querés conservarlos.
+
+### Publicar una URL pública
+
+GitHub Pages **no puede ejecutar Python** (solo HTML, CSS y JavaScript estáticos). Para tener un enlace público necesitás un servicio que corra Python, como **Render**, **Railway** o **Fly.io**, conectando este repositorio. En los planes gratuitos el archivo SQLite puede perderse al reiniciar; para datos importantes conviene un disco persistente.
+
 ## Uso diario
 
 1. **Crear categorías** en *Categorías*.
@@ -95,6 +112,8 @@ python3 seed.py --reset    # borra la base actual y la recrea con ejemplos
 
 ```
 inventario/
+├── .devcontainer/       # Entorno para GitHub Codespaces
+├── .github/workflows/   # Pruebas automáticas
 ├── app.py               # Servidor HTTP, rutas y validaciones
 ├── db.py                # Esquema SQLite y operaciones de datos
 ├── views.py             # Vistas HTML y formato
