@@ -1,6 +1,13 @@
 # Sistema de Inventario
 
-Sistema básico pero completo de control de inventario, hecho con **Python y SQLite**, sin dependencias externas. Corre como una aplicación web local y guarda todos los datos en un único archivo.
+Sistema básico pero completo de control de inventario. Incluye **dos versiones**:
+
+- **Python + SQLite** (esta carpeta): ideal para probar en tu computadora o desplegar en Render/Codespaces.
+- **PHP 8 + MySQL** (carpeta [`php/`](php/README.md)): pensada para **InfinityFree**, con login y base de datos persistente.
+
+Ambas tienen el mismo panel, productos, categorías, movimientos, alertas de stock, reportes y exportación CSV.
+
+> **¿Querés subirlo a InfinityFree?** Seguí la guía paso a paso de [`php/README.md`](php/README.md).
 
 [![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Ezequielphp777/p4)
 [![Pruebas](https://github.com/Ezequielphp777/p4/actions/workflows/tests.yml/badge.svg)](https://github.com/Ezequielphp777/p4/actions/workflows/tests.yml)
@@ -54,6 +61,21 @@ python3 app.py
 
 La base se crea vacía y podés empezar cargando categorías y productos. También podés usar otra ruta con `--db otra-base.db`.
 
+## Publicar en InfinityFree (PHP + MySQL)
+
+InfinityFree **no puede ejecutar Python**: solo ofrece PHP 8 y MySQL/MariaDB. Por eso el repositorio incluye una versión equivalente en la carpeta [`php/`](php/README.md), con login y datos guardados en MySQL.
+
+Resumen de la instalación:
+
+1. Creá una cuenta y un sitio en <https://infinityfree.com>.
+2. En **MySQL Databases**, creá una base y anotá el **host**, el **nombre**, el **usuario** y la **contraseña**.
+3. Subí **el contenido de `php/`** dentro de `htdocs` usando el administrador de archivos o FTP.
+4. Editá `config.php` con los datos de la base.
+5. Abrí `https://TU-SITIO.infinityfreeapp.com/install.php` y creá el usuario administrador.
+6. Borrá `install.php` e ingresá al sistema.
+
+La guía completa, con solución de problemas, está en [`php/README.md`](php/README.md). También podés usar el ZIP listo para subir: [`inventario-infinityfree.zip`](inventario-infinityfree.zip).
+
 ## Ejecutarlo desde GitHub
 
 GitHub ejecuta las **pruebas automáticas** en cada push, pero no puede hospedar una aplicación Python de forma permanente. Para usarlo directamente desde GitHub está **Codespaces**, que crea una máquina virtual accesible desde el navegador:
@@ -66,9 +88,9 @@ Los datos quedan guardados dentro del Codespace. Si lo eliminás, se pierde la b
 
 ### Abrir el sistema con una URL pública
 
-La página del repositorio en GitHub muestra este README, no la aplicación. GitHub Pages tampoco sirve: solo ejecuta HTML, CSS y JavaScript, y este sistema necesita Python.
+La página del repositorio en GitHub muestra este README, no la aplicación. GitHub Pages tampoco sirve: solo ejecuta HTML, CSS y JavaScript, y este sistema necesita un servidor. Para InfinityFree usá la [versión PHP + MySQL](php/README.md).
 
-Para abrirlo online, desplegalo en **Render** (plan gratuito):
+Para abrirlo online con Python, desplegalo en **Render** (plan gratuito):
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Ezequielphp777/p4)
 
@@ -127,7 +149,7 @@ python3 seed.py --reset    # borra la base actual y la recrea con ejemplos
 inventario/
 ├── .devcontainer/       # Entorno para GitHub Codespaces
 ├── .github/workflows/   # Pruebas automáticas
-├── app.py               # Servidor HTTP, rutas y validaciones
+├── app.py               # Servidor HTTP, rutas y validaciones (Python)
 ├── db.py                # Esquema SQLite y operaciones de datos
 ├── views.py             # Vistas HTML y formato
 ├── seed.py              # Datos de ejemplo
@@ -135,6 +157,14 @@ inventario/
 ├── Dockerfile           # Imagen para desplegar en Render/Railway
 ├── render.yaml          # Despliegue automático en Render
 ├── test_inventario.py   # Pruebas unitarias y de integración
+├── php/                 # Versión para InfinityFree (PHP 8 + MySQL)
+│   ├── index.php        # Rutas, login y exportaciones
+│   ├── install.php      # Instalador asistido
+│   ├── config.php       # Credenciales de MySQL (editar)
+│   ├── schema.sql       # Tablas MySQL
+│   ├── lib/             # Datos, vistas y utilidades
+│   └── static/          # CSS y JavaScript
+├── inventario-infinityfree.zip  # Paquete listo para subir a htdocs
 ├── static/
 │   ├── style.css        # Estilos
 │   └── app.js           # Interacciones del formulario de movimientos
@@ -151,7 +181,15 @@ python3 -m unittest -v
 
 Las pruebas cubren la lógica de stock, validaciones, estadísticas y un flujo HTTP completo (crear producto, registrar salida, exportar CSV).
 
+La versión PHP se valida con:
+
+```bash
+find php -name '*.php' -print0 | xargs -0 -n1 php -l
+```
+
 ## Copias de seguridad
+
+### Versión Python
 
 Los datos están en `inventario.db`. Para una copia segura:
 
@@ -159,11 +197,15 @@ Los datos están en `inventario.db`. Para una copia segura:
 2. Copiá `inventario.db` (y, si existen, `inventario.db-wal` e `inventario.db-shm`).
 3. Para restaurar, reemplazá el archivo con el servidor detenido.
 
+### Versión PHP / InfinityFree
+
+Los datos están en MySQL. En el panel de InfinityFree abrí **phpMyAdmin**, elegí la base y usá **Exportar** para descargar un respaldo `.sql`. Para restaurarlo, usá **Importar**.
+
 ## Seguridad
 
-- El servidor escucha por defecto en `127.0.0.1`, así que solo es accesible desde la misma computadora.
-- **No incluye inicio de sesión**: está pensado para uso personal o en una red de confianza.
-- Si necesitás exponerlo en una red, usá `--host 0.0.0.0` y agregá un proxy con autenticación (por ejemplo Nginx con Basic Auth) o implementá usuarios antes de publicarlo en internet.
+- La versión Python escucha por defecto en `127.0.0.1` y **no incluye inicio de sesión**: está pensada para uso personal o en una red de confianza.
+- Si exponés la versión Python en una red, usá `--host 0.0.0.0` y agregá un proxy con autenticación o implementá usuarios antes de publicarla en internet.
+- La versión PHP para InfinityFree **sí incluye login**, contraseñas con hash, protección CSRF y consultas preparadas. Aun así, usá una contraseña larga y borrá `install.php` después de instalar.
 
 ## Consejos
 

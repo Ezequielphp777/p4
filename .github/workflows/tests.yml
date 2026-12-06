@@ -19,3 +19,18 @@ jobs:
 
       - name: Ejecutar pruebas
         run: python3 -m unittest -v
+
+  php:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_mysql, mbstring
+
+      - name: Revisar sintaxis PHP
+        run: find php -name '*.php' -print0 | xargs -0 -n1 php -l
