@@ -2,8 +2,9 @@
 
 Sistema básico pero completo de control de inventario, hecho con **Python y SQLite**, sin dependencias externas. Corre como una aplicación web local y guarda todos los datos en un único archivo.
 
-[![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Ezequielphp777/prueba3)
-[![Pruebas](https://github.com/Ezequielphp777/prueba3/actions/workflows/tests.yml/badge.svg)](https://github.com/Ezequielphp777/prueba3/actions/workflows/tests.yml)
+[![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Ezequielphp777/p4)
+[![Pruebas](https://github.com/Ezequielphp777/p4/actions/workflows/tests.yml/badge.svg)](https://github.com/Ezequielphp777/p4/actions/workflows/tests.yml)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Ezequielphp777/p4)
 
 ## Características
 
@@ -63,9 +64,21 @@ GitHub ejecuta las **pruebas automáticas** en cada push, pero no puede hospedar
 
 Los datos quedan guardados dentro del Codespace. Si lo eliminás, se pierde la base; descargá `inventario.db` si querés conservarlos.
 
-### Publicar una URL pública
+### Abrir el sistema con una URL pública
 
-GitHub Pages **no puede ejecutar Python** (solo HTML, CSS y JavaScript estáticos). Para tener un enlace público necesitás un servicio que corra Python, como **Render**, **Railway** o **Fly.io**, conectando este repositorio. En los planes gratuitos el archivo SQLite puede perderse al reiniciar; para datos importantes conviene un disco persistente.
+La página del repositorio en GitHub muestra este README, no la aplicación. GitHub Pages tampoco sirve: solo ejecuta HTML, CSS y JavaScript, y este sistema necesita Python.
+
+Para abrirlo online, desplegalo en **Render** (plan gratuito):
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Ezequielphp777/p4)
+
+1. Creá una cuenta en Render usando GitHub.
+2. El botón abre el despliegue del archivo `render.yaml`; confirmá y esperá unos minutos.
+3. Render te da una URL como `https://inventario-xxxx.onrender.com`, que abre directamente el sistema.
+
+El plan gratuito suspende el servicio por inactividad y la base SQLite se reinicia en cada despliegue. Para datos importantes, usá un disco persistente (plan pago) o una base externa.
+
+Mientras el Codespace esté encendido también podés compartirlo: en **Ports**, hacé clic derecho en el puerto 8000 → **Port Visibility** → **Public**. GitHub te da una URL temporal `https://...app.github.dev`.
 
 ## Uso diario
 
@@ -118,6 +131,9 @@ inventario/
 ├── db.py                # Esquema SQLite y operaciones de datos
 ├── views.py             # Vistas HTML y formato
 ├── seed.py              # Datos de ejemplo
+├── iniciar.sh           # Script de arranque local
+├── Dockerfile           # Imagen para desplegar en Render/Railway
+├── render.yaml          # Despliegue automático en Render
 ├── test_inventario.py   # Pruebas unitarias y de integración
 ├── static/
 │   ├── style.css        # Estilos
